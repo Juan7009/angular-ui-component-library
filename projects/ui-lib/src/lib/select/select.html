@@ -1,0 +1,38 @@
+<div class="w-full">
+  @if (label()) {
+    <label class="mb-2 block text-sm font-semibold text-slate-300">
+      {{ label() }}
+    </label>
+  }
+
+  @if (loading()) {
+    <div
+      class="h-11 w-full animate-pulse rounded-lg
+             border border-slate-700 bg-slate-800"
+      role="status"
+      aria-label="Cargando opciones"
+    ></div>
+  } @else {
+    <select
+      [value]="value() ?? ''"
+      [disabled]="disabled() || loading()"
+      (change)="handleChange($event)"
+      class="w-full rounded-lg border border-slate-700
+             bg-slate-900 px-4 py-3 text-sm text-white
+             outline-none transition-all
+             focus:border-emerald-400 focus:ring-2
+             focus:ring-emerald-400/20
+             disabled:cursor-not-allowed disabled:opacity-50"
+    >
+      <option value="" disabled>
+        {{ placeholder() }}
+      </option>
+
+      @for (option of options(); track option.value) {
+        <option [value]="option.value">
+          {{ option.label }}
+        </option>
+      }
+    </select>
+  }
+</div>

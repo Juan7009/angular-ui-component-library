@@ -1,0 +1,29 @@
+<article
+  class="overflow-hidden rounded-xl bg-slate-900 text-white transition-all duration-200"
+  [class.shadow-lg]="elevation() === 'raised'"
+  [class.border]="elevation() === 'outlined'"
+  [class.border-emerald-400/30]="elevation() === 'outlined'"
+>
+  <button
+    type="button"
+    class="w-full cursor-pointer px-5 py-4 text-left
+           transition-colors hover:bg-slate-800/70
+           focus-visible:outline-none focus-visible:ring-2
+           focus-visible:ring-inset focus-visible:ring-emerald-400"
+    (click)="handleHeaderClick()"
+  >
+    <span class="block text-lg font-bold text-emerald-400">
+        {{ title() }}
+    </span>
+
+    @if (subtitle()) {
+      <span class="mt-1 block text-sm text-slate-400">
+        {{ subtitle() }}
+      </span>
+    }
+  </button>
+
+  <div class="border-t border-slate-700/70 p-5">
+    <ng-content></ng-content>
+  </div>
+</article>
