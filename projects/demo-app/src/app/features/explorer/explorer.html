@@ -1,0 +1,150 @@
+
+<main class="min-h-screen bg-slate-950 px-4 py-8 text-white sm:px-8">
+
+  <!-- Encabezado -->
+  <header class="mx-auto mb-8 max-w-7xl">
+    <p class="mb-2 text-sm font-bold uppercase tracking-[0.3em] text-green-400">
+      Rick and Morty Universe
+    </p>
+
+    <h1 class="text-3xl font-extrabold sm:text-5xl">
+      Explorador de recursos
+    </h1>
+
+    <p class="mt-3 text-slate-400">
+      Explora personajes, episodios y ubicaciones del multiverso.
+    </p>
+  </header>
+
+  <section class="mx-auto max-w-7xl">
+
+    <!-- Panel de filtros -->
+    <div class="mb-6 grid grid-cols-1 gap-5 rounded-2xl border border-slate-700 bg-slate-900 p-5 md:grid-cols-2">
+
+      <ui-select
+        label="Seleccionar recurso"
+        placeholder="Selecciona un recurso"
+        [options]="resourceOptions"
+        [value]="resource.activeResource()"
+        (selectionChange)="onResourceChange($event)"
+      />
+
+      <ui-select
+        label="Filtrar por estado"
+        placeholder="Todos los estados"
+        [options]="statusOptions"
+        [value]="resource.activeStatus()"
+        [disabled]="resource.activeResource() !== 'characters'"
+        (selectionChange)="onStatusChange($event)"
+      />
+
+      @if (resource.activeResource() !== 'characters') {
+        <p class="text-sm text-slate-400 md:col-span-2">
+          El filtro de estado solamente está disponible para personajes.
+        </p>
+      }
+
+    </div>
+
+    <!-- Información de resultados -->
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+
+      <div>
+        <h2 class="text-xl font-bold text-green-400">
+          {{ resource.activeResource() | titlecase }}
+        </h2>
+
+        <p class="text-sm text-slate-400">
+          Registros encontrados: {{ resource.records().length }}
+        </p>
+      </div>
+
+      <ui-button
+        label="Actualizar"
+        variant="secondary"
+        size="md"
+        [loading]="resource.loading()"
+        [disabled]="resource.loading()"
+        (clicked)="resource.loadResources()"
+      />
+
+    </div>
+
+    <!-- Tabla -->
+    <div class="overflow-hidden rounded-2xl border border-slate-700 bg-slate-900">
+
+      <ui-table
+        [columns]="columns()"
+        [rows]="resource.records()"
+        [loading]="resource.loading()"
+        [errorMessage]="resource.error()"
+        emptyMessage="No se encontraron registros."
+        (actionTriggered)="onTableAction($event)"
+      />
+
+    </div>
+
+  </section>
+
+  <!-- Modal de detalles -->
+  @if (selectedRecord(); as record) {
+
+    <div
+      class="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/80 p-4"
+      (click)="closeDetail()"
+    >
+
+      <div
+        class="w-full max-w-2xl"
+        (click)="$event.stopPropagation()"
+      >
+
+        <ui-card
+          [title]="record.name"
+          subtitle="Información del registro seleccionado"
+          elevation="raised"
+        >
+
+          <div class="max-h-[65vh] space-y-3 overflow-y-auto p-2">
+
+            @if ('image' in record) {
+              <img
+                [src]="record.image"
+                [alt]="record.name"
+                class="mx-auto mb-5 h-48 w-48 rounded-xl object-cover"
+              />
+            }
+
+            @for (entry of detailEntries(); track entry.key) {
+              <div class="rounded-lg border border-slate-700 bg-slate-800 p-3">
+
+                <p class="text-xs font-bold uppercase tracking-wider text-green-400">
+                  {{ entry.key }}
+                </p>
+
+                <p class="mt-1 break-words text-sm text-white">
+                  {{ entry.value }}
+                </p>
+
+              </div>
+            }
+
+          </div>
+
+          <div class="mt-5 flex justify-end">
+            <ui-button
+              label="Cerrar"
+              variant="secondary"
+              (clicked)="closeDetail()"
+            />
+          </div>
+
+        </ui-card>
+
+      </div>
+
+    </div>
+
+  }
+
+</main>
